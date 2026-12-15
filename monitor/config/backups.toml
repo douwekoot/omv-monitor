@@ -3,6 +3,7 @@
 
 # NAS data disk (sdb, not the system disk); each target gets its own restic repo below it.
 destination_root = "/srv/dev-disk-by-uuid-CHANGE-ME/backups"
+# on_system_disk = true   # single-disk host only: lets the runner use the system disk
 
 [[targets]]
 name = "omv"

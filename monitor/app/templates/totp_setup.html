@@ -2,7 +2,7 @@
 {% block title %}Set up two-step sign-in · omv-monitor{% endblock %}
 {% block page %}
 <main class="solo">
-<form class="login glass" method="post" action="/login/setup">
+<form class="login card" method="post" action="/login/setup">
   <h1 class="title">Set up two-step sign-in</h1>
   {% if err %}<p class="banner" role="alert">{{ err }}</p>{% endif %}
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

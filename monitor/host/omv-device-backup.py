@@ -145,8 +145,8 @@ class DeviceBackup:
         if root == "/":
             return "destination_root is /"
         try:
-            if self.st_dev(root) == self.st_dev("/"):
-                return f"{root} is on the system disk"
+            if self.st_dev(root) == self.st_dev("/"):  # single-disk host opts in via backups.toml
+                return None if self.cfg.get("on_system_disk") else f"{root} is on the system disk"
         except OSError as e:
             return f"{root}: {e.strerror or e}"
         p = root

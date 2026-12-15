@@ -30,9 +30,18 @@ def _contrast(a, b):
 
 def test_idle_tokens_have_3_to_1_contrast():
     css = (APP / "static" / "app.css").read_text()
-    cut = css.index("prefers-color-scheme: dark")
-    for theme, part in (("light", css[:cut]), ("dark", css[cut:])):
-        tok = lambda n: re.search(rf"--{n}:\s*(#[0-9a-fA-F]{{6}})\b", part).group(1)
-        for name in ("dot-idle", "st-idle"):
-            for surface in ("field", "glass-solid"):
-                assert _contrast(tok(name), tok(surface)) >= 3.0, (theme, name, surface)
+    tok = lambda n: re.search(rf"--{n}:\s*(#[0-9a-fA-F]{{6}})\b", css).group(1)
+    for name in ("st-idle", "text-4", "orange", "red"):
+        for surface in ("ground", "surface"):
+            assert _contrast(tok(name), tok(surface)) >= 3.0, (name, surface)
+
+
+def test_text_tokens_have_4_5_to_1_contrast():
+    css = (APP / "static" / "app.css").read_text()
+    tok = lambda n: re.search(rf"--{n}:\s*(#[0-9a-fA-F]{{6}})\b", css).group(1)
+    for name in ("text", "text-2", "text-3", "text-4", "orange", "red"):
+        for surface in ("ground", "surface", "raised"):
+            if (name, surface) == ("red", "raised"):
+                continue  # 4.49:1, so red text is kept off raised surfaces
+            assert _contrast(tok(name), tok(surface)) >= 4.5, (name, surface)
+    assert _contrast(tok("ink"), tok("text")) >= 4.5

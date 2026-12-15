@@ -70,8 +70,7 @@ def test_settings_gear_marks_current(client):
 def test_no_external_assets(client):
     h = get(client, "/").get_data(as_text=True)
     assert not re.search(r'(src|href)="(https?:)?//', h)
-    assert "prefers-color-scheme" in h or "prefers-color-scheme" in (
-        get(client, re.search(r'href="(/static/[^"]+\.css)"', h).group(1)).get_data(as_text=True))
+    assert "color-scheme: dark" in get(client, re.search(r'href="(/static/[^"]+\.css)"', h).group(1)).get_data(as_text=True)
 
 
 @pytest.mark.parametrize("path", ["/detail/peer/aaaaaaaa", "/detail/interface/enp2s0",

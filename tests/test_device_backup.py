@@ -202,6 +202,14 @@ def test_destination_unsafe_refuses(tmp_path, dest, mounted, dev):
     assert "fail" in e.names() and e.fake.calls == []
 
 
+def test_system_disk_allowed_when_opted_in(tmp_path):
+    e = Env(tmp_path, [target("omv", "local")], Fake(), mounted=False, dev=lambda p: 1, dest=DEST)
+    e.cfg["on_system_disk"] = True
+    assert e.b._dest_ok() is None
+    e.cfg["destination_root"] = "/"
+    assert e.b._dest_ok() == "destination_root is /"  # the opt-in never allows / itself
+
+
 def test_repo_path_no_double_slash(tmp_path):
     e = Env(tmp_path, [target("omv", "local")], Fake(), dest=DEST)
     e.cfg["destination_root"] = DEST

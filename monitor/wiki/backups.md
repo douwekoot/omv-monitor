@@ -3,7 +3,7 @@
 Two kinds of backup exist.
 
 - **omv-backup** (`host/omv-backup.sh`, timer): config, wiki, settings and Prometheus archives on the NAS, downloadable from the dashboard.
-- **Device backups** (`host/omv-device-backup.py`): restic repositories for three targets, all stored on a separate NAS disk (`destination_root` in `config/backups.toml`, one repo per target below it).
+- **Device backups** (`host/omv-device-backup.py`): restic repositories for three targets, all stored under `destination_root` in `config/backups.toml` (one repo per target below it).
 
 | Target | What | How |
 |---|---|---|
@@ -39,7 +39,7 @@ The **Download** section on a target page lists the snapshots of that repo. Pick
 
 `omv-netctl` starts `omv-device-export@<name>.service`, which runs `restic dump --archive tar` on the server into `<destination_root>/.exports/`. The archive is readable only by the web container's user. While it runs the page shows **preparing**; reload to see the download link, or **failed** with restic's message. Downloads are audited too. `omv-device-backup.timer` deletes an archive about an hour after it is ready (a stuck `.part` after 6 hours).
 
-- The export needs as much free space on the NAS disk as the folder. It refuses to run when `destination_root` is not on its own disk.
+- The export needs as much free space on the NAS disk as the folder. It refuses to run when `destination_root` is on the system disk, unless `on_system_disk = true` is set in `config/backups.toml`.
 - `compose.yaml` mounts `<destination_root>/.exports` at `/app/exports` read-only. If `destination_root` changes, change that mount too.
 - Whole snapshots are not offered: use the restore commands above for those.
 
@@ -59,7 +59,7 @@ It restores the newest snapshot into a scratch dir under `destination_root`, cou
 
 Status (2026-10-31): omv and pc are set up and backed up; the laptop target is disabled until step 5 and 6 are done on it. On a Fedora device, steps 2, 5, 6 (device side), 7 and 8 are done by `sudo bash tools/device-backup-setup.sh pc|laptop`; it prints the root key to add on the server. The backup user on server and devices is `omvbackup`.
 
-1. **Separate NAS disk.** Mount it (OMV file system, or `/etc/fstab` with a UUID) and set `destination_root` to its mount path. The runner refuses a path on the system disk.
+1. **Separate NAS disk.** Mount it (OMV file system, or `/etc/fstab` with a UUID) and set `destination_root` to its mount path. The runner refuses a path on the system disk. A host with one disk sets `on_system_disk = true` in `config/backups.toml` instead; backups then share the system disk's free space, so watch the disk usage threshold.
 2. **Install restic** on the server and on the Fedora devices: `dnf install restic` (Debian: `apt install restic`).
 3. **Passwords.** For each target create `/opt/omv-monitor/secrets/restic-<name>.pass` (random, long), `chmod 600`, root-owned. Keep a copy in your password manager: without it the repo is unreadable.
 4. **Repos.** The runner runs `restic init` itself if the repo is missing. To do it by hand: `restic -r <destination_root>/<name> --password-file secrets/restic-<name>.pass init`.

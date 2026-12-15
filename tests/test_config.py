@@ -202,6 +202,15 @@ def test_backups_invalid(tmp_path, old, new, key):
     bad(tmp_path, tweak(old, new), key)
 
 
+def test_backups_on_system_disk(tmp_path):
+    assert config.load_backups(write(tmp_path, BACKUPS, "backups.toml"))["on_system_disk"] is False
+    c = config.load_backups(write(tmp_path, tweak('destination_root = "/srv/nas2/backups"',
+                                                  'destination_root = "/srv/nas2/backups"\non_system_disk = true'), "backups.toml"))
+    assert c["on_system_disk"] is True
+    bad(tmp_path, tweak('destination_root = "/srv/nas2/backups"',
+                        'destination_root = "/srv/nas2/backups"\non_system_disk = "yes"'), "on_system_disk")
+
+
 def test_backups_bad_toml_and_missing_user(tmp_path):
     bad(tmp_path, "destination_root = ", "")
     bad(tmp_path, tweak('user = "backup"\n', ""), "targets.pc.user")

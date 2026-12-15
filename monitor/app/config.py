@@ -224,11 +224,13 @@ def load_backups(path):
     name, raw = _read_toml(path)
     try:
         for k in raw:
-            if k not in ("destination_root", "targets"):
+            if k not in ("destination_root", "on_system_disk", "targets"):
                 raise _Bad(k, "unknown key")
         if "destination_root" not in raw:
             raise _Bad("destination_root", "missing")
         root = _root(raw["destination_root"])
+        if not isinstance(raw.get("on_system_disk", False), bool):
+            raise _Bad("on_system_disk", "must be true or false")
         if not isinstance(raw.get("targets"), list) or not raw["targets"]:
             raise _Bad("targets", "must be a non-empty list of [[targets]]")
         targets, seen = [], set()
@@ -240,7 +242,7 @@ def load_backups(path):
             targets.append(t)
     except _Bad as e:
         raise ConfigError(f"{name}: {e.key}: {e.msg}") from None
-    return {"destination_root": root, "targets": targets}
+    return {"destination_root": root, "on_system_disk": raw.get("on_system_disk", False), "targets": targets}
 
 
 def repo_path(cfg, name):
