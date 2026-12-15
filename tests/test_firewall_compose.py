@@ -37,6 +37,13 @@ def test_restrict_apply_inserts_reject_before_accepts(tmp_path):
     assert "REJECT" in ins[0] and all("ACCEPT" in l for l in ins[1:]) and len(ins) >= 2
 
 
+def test_restrict_allows_lan_and_vpn_only(tmp_path):
+    log, env = fake_iptables(tmp_path)
+    subprocess.run(["sh", str(RESTRICT), "apply"], env=env, check=True)
+    sources = [re.search(r"-s (\S+)", l).group(1) for l in inserts(log)[1:]]
+    assert sorted(sources) == ["10.8.0.0/24", "192.168.1.20"]
+
+
 def test_restrict_apply_fails_closed_when_a_rule_cannot_be_added(tmp_path):
     log, env = fake_iptables(tmp_path, fail_after=1)
     r = subprocess.run(["sh", str(RESTRICT), "apply"], env=env)
